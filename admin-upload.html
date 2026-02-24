@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="ky">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ADMIN — Тест жүктөө</title>
+  <style>
+    :root{
+      --bg:#f6f7fb;
+      --card:#ffffff;
+      --shadow:0 6px 18px rgba(0,0,0,.06);
+      --primary:#00a8ff;
+      --muted:#666;
+      --border:#eef1f7;
+      --danger:#ff4757;
+      --ok:#2ed573;
+    }
+    *{ box-sizing:border-box; }
+    body{ margin:0; font-family:Arial, sans-serif; background:var(--bg); color:#111; }
+    .wrap{ max-width: 980px; margin: 0 auto; padding: 18px; }
+    .top{
+      display:flex; gap:12px; align-items:flex-start; justify-content:space-between;
+      margin-bottom: 14px;
+    }
+    h1{ margin:0; font-size:20px; }
+    .hint{ color:var(--muted); font-size:13px; margin-top:6px; line-height:1.35; }
+    .grid{ display:grid; grid-template-columns: 1fr 1fr; gap:12px; }
+    @media (max-width: 860px){ .grid{ grid-template-columns: 1fr; } }
+
+    .card{
+      background:var(--card);
+      border-radius:16px;
+      box-shadow:var(--shadow);
+      padding:14px;
+      border:1px solid var(--border);
+    }
+    label{ display:block; font-size:13px; color:#333; margin:10px 0 6px; }
+    input, textarea, button, select{
+      width:100%;
+      padding:10px;
+      border-radius:12px;
+      border:1px solid var(--border);
+      font-size:14px;
+      background:#fff;
+    }
+    textarea{ min-height: 86px; resize: vertical; }
+    .row{ display:flex; gap:10px; flex-wrap:wrap; }
+    .row > *{ flex:1; min-width: 180px; }
+    button{
+      border:none;
+      cursor:pointer;
+      background:var(--primary);
+      color:#fff;
+      font-weight:800;
+    }
+    button.secondary{ background:#57606f; }
+    button.danger{ background:var(--danger); }
+    button:disabled{ opacity:.6; cursor:not-allowed; }
+    pre{
+      background:#0f172a;
+      color:#e2e8f0;
+      padding:12px;
+      border-radius:12px;
+      overflow:auto;
+      font-size:12px;
+      border:1px solid rgba(255,255,255,.08);
+    }
+    .pill{
+      display:inline-block;
+      font-size:12px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      background:#fff;
+      color:#333;
+      white-space:nowrap;
+    }
+    .secTitle{ font-weight:800; margin:6px 0 0; }
+    .secMeta{ font-size:12px; color:var(--muted); margin:4px 0 10px; line-height:1.35; }
+    .ok{ color: var(--ok); font-weight:800; }
+    .muted{ color: var(--muted); }
+    .small{ font-size:12px; }
+    .split{ display:grid; grid-template-columns: 1fr 1fr; gap:10px; }
+    @media (max-width: 700px){ .split{ grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+
+    <div class="top">
+      <div>
+        <h1>ADMIN — ОРТ тест жүктөө</h1>
+        <div class="hint">
+          Backend: <b>http://localhost:4000</b><br/>
+          Бул бет MVP үчүн. Тест түзүү → анан PDF/Видео жаңыртуу → анан 5 бөлүктүн ачкычтарын жүктөө.
+        </div>
+      </div>
+      <div class="pill">Эндпоинт: <b>/admin/tests</b> • Header: <b>x-admin-key</b></div>
+    </div>
+
+    <div class="grid">
+
+      <!-- LEFT: create / update -->
+      <div class="card">
+        <h3 style="margin:0 0 6px 0;">1) Тест түзүү</h3>
+        <div class="hint">Түзгөндө сервер автоматтык түрдө 5 бөлүк түзөт (30 суроо, таймер, 4/5 вариант).</div>
+
+        <label>Admin key</label>
+        <input id="adminKey" placeholder="Azamatcan13" value="Azamatcan13"/>
+
+        <label>Тест аталышы</label>
+        <input id="name" placeholder="ORT — Вариант 1" />
+
+        <label>Видеоразбор (YouTube link, кааласаң кийин)</label>
+        <input id="videoUrl" placeholder="https://youtube.com/..." />
+
+        <label>PDF (кааласаң азыр)</label>
+        <input id="pdf" type="file" accept="application/pdf" />
+
+        <div class="row" style="margin-top:10px;">
+          <button id="createBtn">✅ Тест түзүү</button>
+          <button class="secondary" id="refreshBtn" type="button">🔄 Тизмени жаңыртуу</button>
+        </div>
+
+        <div style="margin-top:12px;">
+          <div class="secTitle">2) Бар болгон тестти жаңыртуу</div>
+          <div class="secMeta">PDF же Video’ну кайра жүктөө үчүн testId керек.</div>
+
+          <label>testId</label>
+          <input id="editTestId" placeholder="мисалы: 1" />
+
+          <label>Жаңы videoUrl (бош калтырсаң өзгөрбөйт)</label>
+          <input id="editVideoUrl" placeholder="https://youtube.com/..." />
+
+          <label>Жаңы PDF (кааласаң)</label>
+          <input id="editPdf" type="file" accept="application/pdf" />
+
+          <button id="updateBtn" class="secondary" style="margin-top:10px;">🛠️ PDF/Видео жаңыртуу</button>
+        </div>
+
+        <div class="secTitle" style="margin-top:14px;">Server жооп</div>
+        <pre id="out">{ }</pre>
+      </div>
+
+      <!-- RIGHT: keys + list -->
+      <div class="card">
+        <h3 style="margin:0 0 6px 0;">3) Ачкычтарды жүктөө (5 бөлүк)</h3>
+        <div class="hint">
+          Формат: <b>30 символ</b> — АБВГ (же лат. ABCD), классикада АБВГД (ABCDE).<br/>
+          Мисалы: <span class="pill">АБВГАБВГ...</span>
+        </div>
+
+        <label>testId (ачкыч жүктөө үчүн)</label>
+        <input id="keysTestId" placeholder="мисалы: 1" />
+
+        <div class="split">
+          <div>
+            <div class="secTitle">① Математика (колонка)</div>
+            <div class="secMeta">30 суроо • 4 вариант • 30 мүн • key: <b>kolonka</b></div>
+            <textarea id="key_kolonka" placeholder="30 тамга: АБВГ..."></textarea>
+          </div>
+          <div>
+            <div class="secTitle">② Математика (классика)</div>
+            <div class="secMeta">30 суроо • 5 вариант • 60 мүн • key: <b>klassika</b></div>
+            <textarea id="key_klassika" placeholder="30 тамга: АБВГД..."></textarea>
+          </div>
+        </div>
+
+        <div class="split" style="margin-top:10px;">
+          <div>
+            <div class="secTitle">③ Кыргыз тили (аналогия)</div>
+            <div class="secMeta">30 суроо • 4 вариант • 30 мүн • key: <b>analogia</b></div>
+            <textarea id="key_analogia" placeholder="30 тамга: АБВГ..."></textarea>
+          </div>
+          <div>
+            <div class="secTitle">④ Окуу жана түшүнүү</div>
+            <div class="secMeta">30 суроо • 4 вариант • 60 мүн • key: <b>okuu</b></div>
+            <textarea id="key_okuu" placeholder="30 тамга: АБВГ..."></textarea>
+          </div>
+        </div>
+
+        <div style="margin-top:10px;">
+          <div class="secTitle">⑤ Кыргыз тили (грамматика)</div>
+          <div class="secMeta">30 суроо • 4 вариант • 35 мүн • key: <b>gramm</b></div>
+          <textarea id="key_gramm" placeholder="30 тамга: АБВГ..."></textarea>
+        </div>
+
+        <div class="row" style="margin-top:10px;">
+          <button id="keysBtn">🔐 Ачкычтарды сактоо</button>
+          <button id="clearKeysBtn" class="danger" type="button">Тазалоо</button>
+        </div>
+
+        <div class="secTitle" style="margin-top:14px;">ADMIN тизмеси</div>
+        <div class="hint">Бул жерден testId көрөсүң. <span class="small muted">(GET /admin/tests)</span></div>
+        <pre id="listOut">[ ]</pre>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    const API = "http://localhost:4000";
+
+    const out = document.getElementById("out");
+    const listOut = document.getElementById("listOut");
+
+    function getAdminKey() {
+      return document.getElementById("adminKey").value.trim();
+    }
+
+    function safeJson(text) {
+      try { return JSON.parse(text); } catch { return { raw: text }; }
+    }
+
+    function normKey(s) {
+      // allow spaces/newlines, convert to uppercase
+      return String(s || "").replace(/\s+/g, "").toUpperCase();
+    }
+
+    async function refreshAdminList() {
+      listOut.textContent = "Жүктөлүп жатат...";
+      try {
+        const res = await fetch(`${API}/admin/tests`, {
+          headers: { "x-admin-key": getAdminKey() }
+        });
+        const text = await res.text();
+        const data = safeJson(text);
+        listOut.textContent = JSON.stringify({ status: res.status, data }, null, 2);
+
+        // optional: auto-fill ids if only 1 test exists
+      } catch (e) {
+        listOut.textContent = "Ката: " + e.message;
+      }
+    }
+
+    document.getElementById("refreshBtn").addEventListener("click", refreshAdminList);
+
+    // 1) create test
+    document.getElementById("createBtn").addEventListener("click", async () => {
+      out.textContent = "Жөнөтүлүп жатат...";
+      const name = document.getElementById("name").value.trim();
+      const videoUrl = document.getElementById("videoUrl").value.trim();
+      const pdfFile = document.getElementById("pdf").files[0] || null;
+
+      if (!name) {
+        out.textContent = "Ката: 'Тест аталышы' керек.";
+        return;
+      }
+
+      const form = new FormData();
+      form.append("name", name);
+      if (videoUrl) form.append("videoUrl", videoUrl);
+      if (pdfFile) form.append("pdf", pdfFile);
+
+      try {
+        const res = await fetch(`${API}/admin/tests`, {
+          method: "POST",
+          headers: { "x-admin-key": getAdminKey() },
+          body: form
+        });
+
+        const text = await res.text();
+        const data = safeJson(text);
+        out.textContent = JSON.stringify({ status: res.status, data }, null, 2);
+
+        if (res.ok && data?.test?.id) {
+          // auto-fill testId for next steps
+          document.getElementById("editTestId").value = data.test.id;
+          document.getElementById("keysTestId").value = data.test.id;
+        }
+
+        await refreshAdminList();
+      } catch (e) {
+        out.textContent = "Ката: " + e.message;
+      }
+    });
+
+    // 2) update pdf/video
+    document.getElementById("updateBtn").addEventListener("click", async () => {
+      out.textContent = "Жаңыртылып жатат...";
+      const id = document.getElementById("editTestId").value.trim();
+      const videoUrl = document.getElementById("editVideoUrl").value.trim();
+      const pdfFile = document.getElementById("editPdf").files[0] || null;
+
+      if (!id) {
+        out.textContent = "Ката: testId керек.";
+        return;
+      }
+
+      const form = new FormData();
+      if (videoUrl) form.append("videoUrl", videoUrl);
+      if (pdfFile) form.append("pdf", pdfFile);
+
+      try {
+        const res = await fetch(`${API}/admin/tests/${encodeURIComponent(id)}`, {
+          method: "PUT",
+          headers: { "x-admin-key": getAdminKey() },
+          body: form
+        });
+
+        const text = await res.text();
+        const data = safeJson(text);
+        out.textContent = JSON.stringify({ status: res.status, data }, null, 2);
+        await refreshAdminList();
+      } catch (e) {
+        out.textContent = "Ката: " + e.message;
+      }
+    });
+
+    // 3) keys
+    document.getElementById("keysBtn").addEventListener("click", async () => {
+      out.textContent = "Ачкычтар сакталууда...";
+      const id = document.getElementById("keysTestId").value.trim();
+      if (!id) { out.textContent = "Ката: keys үчүн testId керек."; return; }
+
+      const keys = {
+        kolonka:  normKey(document.getElementById("key_kolonka").value),
+        klassika: normKey(document.getElementById("key_klassika").value),
+        analogia: normKey(document.getElementById("key_analogia").value),
+        okuu:     normKey(document.getElementById("key_okuu").value),
+        gramm:    normKey(document.getElementById("key_gramm").value),
+      };
+
+      // Send only non-empty keys (backend allows partial update)
+      const payload = { keys: {} };
+      for (const k of Object.keys(keys)) if (keys[k]) payload.keys[k] = keys[k];
+
+      if (Object.keys(payload.keys).length === 0) {
+        out.textContent = "Ката: эч бир ачкыч жазылган жок.";
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API}/admin/tests/${encodeURIComponent(id)}/keys`, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            "x-admin-key": getAdminKey()
+          },
+          body: JSON.stringify(payload)
+        });
+
+        const text = await res.text();
+        const data = safeJson(text);
+        out.textContent = JSON.stringify({ status: res.status, data }, null, 2);
+        await refreshAdminList();
+      } catch (e) {
+        out.textContent = "Ката: " + e.message;
+      }
+    });
+
+    document.getElementById("clearKeysBtn").addEventListener("click", () => {
+      ["key_kolonka","key_klassika","key_analogia","key_okuu","key_gramm"].forEach(id => {
+        document.getElementById(id).value = "";
+      });
+      out.textContent = "Тазаланды.";
+    });
+
+    // initial load list
+    refreshAdminList();
+  </script>
+</body>
+</html>

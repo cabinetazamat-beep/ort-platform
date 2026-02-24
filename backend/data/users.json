@@ -1,0 +1,41 @@
+[
+  {
+    "id": 1771747702644,
+    "firstName": "Азамат",
+    "lastName": "Райымбеков",
+    "region": "Нарын",
+    "district": "Ат-Башы",
+    "cityOrVillage": "Казыбек",
+    "school": "Нааматбек Усоналиев",
+    "grade": "11",
+    "email": "cabinetazamat@gmail.com",
+    "passwordHash": "$2b$10$hf1TJUFqvwUAyfG8BX3.3uUNS4EK.VB.xhFQUPF9IFOHASf/k79yu",
+    "role": "student"
+  },
+  {
+    "id": 1771747965849,
+    "firstName": "Азамат",
+    "lastName": "Райымбеков",
+    "region": "Нарын",
+    "district": "Ат-Башы",
+    "cityOrVillage": "Казыбек",
+    "school": "Нааматбек Усоналиев",
+    "grade": "11",
+    "email": "cabinetazama@gmail.com",
+    "passwordHash": "$2b$10$51kijbQHOi.PkSHXToRSIe5QxdsOMgaOcWMfsDePfzEfeozXe6DNK",
+    "role": "student"
+  },
+  {
+    "id": 1771748639126,
+    "firstName": "Азамат",
+    "lastName": "Райымбеков",
+    "region": "Нарын",
+    "district": "Ат-Башы",
+    "cityOrVillage": "Бишкек",
+    "school": "Нааматбек Усоналиев",
+    "grade": "9",
+    "email": "salta@gmail.com",
+    "passwordHash": "$2b$10$axTg/Wd8ZUOZMVxq4M99ueIF64MiU2RZ4A6XkzJHuAgMBgB56GIhq",
+    "role": "student"
+  }
+]

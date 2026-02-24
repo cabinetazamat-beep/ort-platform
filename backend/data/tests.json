@@ -1,0 +1,50 @@
+[
+  {
+    "id": 1,
+    "name": "test 1",
+    "pdfUrl": null,
+    "videoUrl": null,
+    "sections": [
+      {
+        "key": "kolonka",
+        "nameKy": "Математика (колонка)",
+        "numQuestions": 30,
+        "optionsCount": 4,
+        "timeMinutes": 30,
+        "answerKey": null
+      },
+      {
+        "key": "klassika",
+        "nameKy": "Математика (классика)",
+        "numQuestions": 30,
+        "optionsCount": 5,
+        "timeMinutes": 60,
+        "answerKey": null
+      },
+      {
+        "key": "analogia",
+        "nameKy": "Кыргыз тили (аналогия)",
+        "numQuestions": 30,
+        "optionsCount": 4,
+        "timeMinutes": 30,
+        "answerKey": null
+      },
+      {
+        "key": "okuu",
+        "nameKy": "Окуу жана түшүнүү",
+        "numQuestions": 30,
+        "optionsCount": 4,
+        "timeMinutes": 60,
+        "answerKey": null
+      },
+      {
+        "key": "gramm",
+        "nameKy": "Кыргыз тили (грамматика)",
+        "numQuestions": 30,
+        "optionsCount": 4,
+        "timeMinutes": 35,
+        "answerKey": null
+      }
+    ]
+  }
+]

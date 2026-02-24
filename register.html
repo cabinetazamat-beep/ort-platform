@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Регистрация — ORT Platform</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; max-width: 720px; margin: 0 auto; }
+    h1 { margin-bottom: 10px; }
+    form { display: grid; gap: 10px; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    input, select, button { padding: 10px; font-size: 16px; }
+    button { cursor: pointer; }
+    pre { background: #f5f5f5; padding: 12px; overflow: auto; }
+    .hint { color: #555; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <h1>Регистрация</h1>
+  <p class="hint">Отправляет данные на: <b>http://localhost:4000/auth/register</b></p>
+
+  <form id="regForm">
+    <div class="row">
+      <input id="firstName" placeholder="Имя" required />
+      <input id="lastName" placeholder="Фамилия" required />
+    </div>
+
+    <div class="row">
+      <input id="region" placeholder="Область" required />
+      <input id="district" placeholder="Район" required />
+    </div>
+
+    <div class="row">
+      <input id="cityOrVillage" placeholder="Город/Село" required />
+      <input id="school" placeholder="Школа" required />
+    </div>
+
+    <select id="grade" required>
+      <option value="">Выбери класс</option>
+      <option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option>
+    </select>
+
+    <input id="email" type="email" placeholder="Google почта (email)" required />
+    <input id="password" type="password" placeholder="Пароль" required />
+
+    <button type="submit">Зарегистрироваться</button>
+  </form>
+
+  <h3>Ответ сервера:</h3>
+  <pre id="out">{ }</pre>
+
+  <script>
+    const form = document.getElementById("regForm");
+    const out = document.getElementById("out");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const payload = {
+        firstName: document.getElementById("firstName").value.trim(),
+        lastName: document.getElementById("lastName").value.trim(),
+        region: document.getElementById("region").value.trim(),
+        district: document.getElementById("district").value.trim(),
+        cityOrVillage: document.getElementById("cityOrVillage").value.trim(),
+        school: document.getElementById("school").value.trim(),
+        grade: document.getElementById("grade").value,
+        email: document.getElementById("email").value.trim(),
+        password: document.getElementById("password").value
+      };
+
+      try {
+        const res = await fetch("http://localhost:4000/auth/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+        out.textContent = JSON.stringify({ status: res.status, data }, null, 2);
+
+        if (res.ok) form.reset();
+      } catch (err) {
+        out.textContent = "Ошибка: " + err.message;
+      }
+    });
+  </script>
+</body>
+</html>

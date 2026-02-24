@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="ky">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ORT Platform — Панель</title>
+  <style>
+    :root{
+      --bg:#f6f7fb;
+      --card:#ffffff;
+      --shadow:0 6px 18px rgba(0,0,0,.06);
+      --sidebar:#1e272e;
+      --primary:#00a8ff;
+      --danger:#ff4757;
+      --text:#111;
+      --muted:#666;
+      --border:#eef1f7;
+      --chip:#fbfcff;
+      --ok:#2ed573;
+      --warn:#ffa502;
+    }
+    *{ box-sizing:border-box; }
+    body { margin:0; font-family: Arial, sans-serif; background:var(--bg); color:var(--text); }
+    .layout { display:flex; min-height:100vh; }
+    .sidebar {
+      width: 260px; background:var(--sidebar); color:#fff; padding:20px;
+      display:flex; flex-direction:column; gap:12px;
+    }
+    .brand { font-weight:800; font-size:18px; margin-bottom:6px; }
+    .user { font-size:14px; opacity:.9; margin-bottom:10px; line-height:1.35; white-space:pre-line; }
+    .nav-btn {
+      background:transparent; border:1px solid rgba(255,255,255,.15); color:#fff;
+      padding:10px 12px; border-radius:12px; cursor:pointer; text-align:left;
+      display:flex; align-items:center; gap:10px;
+    }
+    .nav-btn.active { background:var(--primary); border-color:var(--primary); }
+    .logout { margin-top:auto; background:var(--danger); border:none; }
+    .content { flex:1; padding:24px; }
+    .card { background:var(--card); padding:18px; border-radius:16px; box-shadow:var(--shadow); }
+    .muted { color:var(--muted); font-size:14px; }
+    .btn { padding:10px 12px; border:none; border-radius:12px; background:var(--primary); color:#fff; font-weight:800; cursor:pointer; }
+    .btn.secondary { background:#57606f; }
+    .btn.ghost { background:transparent; border:1px solid var(--border); color:#111; font-weight:700; }
+    .row { display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
+    .spacer { height:12px; }
+
+    /* tests list */
+    .list { display:grid; gap:10px; margin-top:12px; }
+    .item { border:1px solid var(--border); border-radius:14px; padding:12px; display:flex; justify-content:space-between; gap:12px; align-items:center; background:var(--chip); }
+    .item h4 { margin:0 0 4px 0; }
+    .meta { color:var(--muted); font-size:13px; line-height:1.35; }
+
+    /* duolingo circles */
+    .pathWrap{
+      border:1px solid var(--border);
+      border-radius:16px;
+      padding:14px;
+      background:linear-gradient(180deg, #fff, #fbfcff);
+    }
+    .pathHeader{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap:12px;
+    }
+    .pill{
+      font-size:12px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      background:#fff;
+      color:#333;
+      white-space:nowrap;
+    }
+    .circles{
+      display:grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap:14px;
+      margin-top:12px;
+    }
+    @media (max-width: 1100px){
+      .circles{ grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    @media (max-width: 900px){
+      .sidebar{ width:220px; }
+      .circles{ grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 680px){
+      .layout{ flex-direction:column; }
+      .sidebar{ width:100%; flex-direction:row; flex-wrap:wrap; }
+      .logout{ margin-top:0; }
+      .content{ padding:14px; }
+      .circles{ grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    .circleBtn{
+      width:100%;
+      aspect-ratio: 1 / 1;
+      border-radius:999px;
+      border:1px solid var(--border);
+      background:#fff;
+      cursor:pointer;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      gap:6px;
+      position:relative;
+      box-shadow:0 8px 20px rgba(0,0,0,.05);
+      transition: transform .08s ease;
+      user-select:none;
+    }
+    .circleBtn:active{ transform: scale(.98); }
+    .circleTitle{
+      font-weight:800;
+      font-size:13px;
+      text-align:center;
+      padding:0 6px;
+      line-height:1.15;
+    }
+    .circleSub{
+      font-size:12px;
+      color:var(--muted);
+    }
+    .badge{
+      position:absolute;
+      top:10px;
+      right:10px;
+      font-size:11px;
+      padding:4px 8px;
+      border-radius:999px;
+      color:#fff;
+      font-weight:800;
+    }
+    .badge.ok{ background:var(--ok); }
+    .badge.warn{ background:var(--warn); }
+    .badge.lock{ background:#a4b0be; }
+
+    /* leaderboard */
+    table{ width:100%; border-collapse:collapse; margin-top:10px; }
+    th, td{ padding:10px; border-bottom:1px solid var(--border); text-align:left; font-size:14px; }
+    th{ font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:#444; }
+    .rankNum{ font-weight:900; }
+
+    pre{
+      background:#f5f5f5;
+      padding:12px;
+      border-radius:12px;
+      overflow:auto;
+      border:1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">ORT Platform</div>
+      <div class="user" id="userInfo">...</div>
+
+      <button class="nav-btn active" data-page="home">🏠 Башкы бет</button>
+      <button class="nav-btn" data-page="tests">📝 Тесттер</button>
+      <button class="nav-btn" data-page="lessons">📚 Сабактар</button>
+      <button class="nav-btn" data-page="profile">👤 Жеке кабинет</button>
+      <button class="nav-btn" data-page="rating">🏆 Рейтинг</button>
+
+      <button class="nav-btn logout" id="logoutBtn">Чыгуу</button>
+    </aside>
+
+    <main class="content">
+
+      <!-- HOME -->
+      <section id="page-home" class="card">
+        <div class="pathHeader">
+          <div>
+            <h2 style="margin:0 0 6px 0;">Башкы бет</h2>
+            <div class="muted">Duolingo стили: кружочоктор аркылуу тесттерди тез баштайсың.</div>
+          </div>
+          <div class="row">
+            <span class="pill" id="homeStat">Прогресс: 0%</span>
+            <button class="btn secondary" id="homeReloadBtn">Жаңыртуу</button>
+          </div>
+        </div>
+
+        <div class="spacer"></div>
+
+        <div class="pathWrap">
+          <div class="muted">Кружочокко бас → тест ачылат. (Кийинки версияда “рандом суроолор” да ушул жерден болот.)</div>
+          <div class="circles" id="homeCircles"></div>
+          <div class="muted" id="homeHint" style="margin-top:10px;"></div>
+        </div>
+      </section>
+
+      <!-- TESTS -->
+      <section id="page-tests" class="card" style="display:none;">
+        <div class="row" style="justify-content:space-between;">
+          <div>
+            <h2 style="margin:0 0 6px 0;">Тесттер</h2>
+            <p class="muted" style="margin:0;">Тестти танда да башта. Убакыт бөлүк-бөлүк менен жүрөт.</p>
+          </div>
+          <div class="row">
+            <button class="btn secondary" id="reloadBtn">Жаңыртуу</button>
+          </div>
+        </div>
+
+        <div class="list" id="testsList"></div>
+        <div class="muted" id="hint" style="margin-top:10px;"></div>
+      </section>
+
+      <!-- LESSONS -->
+      <section id="page-lessons" class="card" style="display:none;">
+        <h2 style="margin:0 0 6px 0;">Сабактар</h2>
+        <p class="muted" style="margin:0 0 10px 0;">Бул бөлүмдө теория/уроктор болот. Азырынча MVP.</p>
+
+        <div class="item">
+          <div>
+            <h4>Жакында кошулат ✅</h4>
+            <div class="meta">Математика • Кыргыз тили • стратегиялар • видео-сабактар</div>
+          </div>
+          <button class="btn ghost" disabled>Көрүү</button>
+        </div>
+      </section>
+
+      <!-- PROFILE -->
+      <section id="page-profile" class="card" style="display:none;">
+        <h2 style="margin:0 0 6px 0;">Жеке кабинет</h2>
+        <p class="muted" style="margin:0 0 12px 0;">Катталуудагы маалыматың жана тест тарыхың.</p>
+
+        <h3 style="margin:0 0 6px 0; font-size:16px;">Маалымат</h3>
+        <pre id="profileData">{}</pre>
+
+        <div class="spacer"></div>
+
+        <div class="row" style="justify-content:space-between;">
+          <h3 style="margin:0; font-size:16px;">Тест тарыхы</h3>
+          <button class="btn secondary" id="historyReloadBtn">Жаңыртуу</button>
+        </div>
+
+        <div class="list" id="historyList"></div>
+        <div class="muted" id="historyHint" style="margin-top:10px;"></div>
+      </section>
+
+      <!-- RATING -->
+      <section id="page-rating" class="card" style="display:none;">
+        <div class="row" style="justify-content:space-between;">
+          <div>
+            <h2 style="margin:0 0 6px 0;">Рейтинг</h2>
+            <p class="muted" style="margin:0;">Эң мыкты көрсөткүчтөр (лучший балл).</p>
+          </div>
+          <button class="btn secondary" id="ratingReloadBtn">Жаңыртуу</button>
+        </div>
+
+        <div id="ratingWrap"></div>
+        <div class="muted" id="ratingHint" style="margin-top:10px;"></div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    const API = "http://localhost:4000";
+
+    // ===== auth guard (user + token) =====
+    const userRaw = localStorage.getItem("user");
+    const token = localStorage.getItem("token");
+    if (!userRaw || !token) window.location.href = "login.html";
+    const user = JSON.parse(userRaw);
+
+    document.getElementById("userInfo").textContent =
+      `${(user.firstName || "")} ${(user.lastName || "")}\n${user.email || ""}`.trim();
+
+    document.getElementById("profileData").textContent = JSON.stringify(user, null, 2);
+
+    // ===== navigation =====
+    const navBtns = document.querySelectorAll(".nav-btn[data-page]");
+    function openPage(page) {
+      document.querySelectorAll("main section").forEach(s => s.style.display = "none");
+      const el = document.getElementById("page-" + page);
+      if (el) el.style.display = "block";
+      navBtns.forEach(b => b.classList.toggle("active", b.dataset.page === page));
+    }
+    navBtns.forEach(btn => btn.addEventListener("click", () => openPage(btn.dataset.page)));
+
+    // logout
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      localStorage.removeItem("user");
+      localStorage.removeItem("token"); // ✅ important for JWT
+      window.location.href = "login.html";
+    });
+
+    function escapeHtml(s) {
+      return String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;").replaceAll("'","&#039;");
+    }
+
+    function openTest(id) {
+      window.location.href = `test.html?testId=${id}`;
+    }
+
+    // ===== tests =====
+    const testsList = document.getElementById("testsList");
+    const hint = document.getElementById("hint");
+
+    // ===== home circles =====
+    const homeCircles = document.getElementById("homeCircles");
+    const homeHint = document.getElementById("homeHint");
+    const homeStat = document.getElementById("homeStat");
+
+    // local progress (MVP): store finished testIds
+    function getProgress() {
+      try { return JSON.parse(localStorage.getItem("progress") || "{}"); }
+      catch { return {}; }
+    }
+
+    function computeProgressPercent(allTests, progressObj) {
+      if (!Array.isArray(allTests) || allTests.length === 0) return 0;
+      let done = 0;
+      for (const t of allTests) if (progressObj[String(t.id)]?.done) done++;
+      return Math.round((done / allTests.length) * 100);
+    }
+
+    async function fetchTests() {
+      const res = await fetch(`${API}/tests`);
+      const data = await res.json();
+      return Array.isArray(data) ? data : [];
+    }
+
+    async function loadTestsPage() {
+      testsList.innerHTML = "";
+      hint.textContent = "Жүктөлүп жатат...";
+      try {
+        const data = await fetchTests();
+        if (data.length === 0) {
+          hint.textContent = "Азырынча тест жок (автор жүктөгөндө пайда болот).";
+          return;
+        }
+        hint.textContent = "";
+
+        data.forEach(t => {
+          const el = document.createElement("div");
+          el.className = "item";
+          el.innerHTML = `
+            <div>
+              <h4>${escapeHtml(t.name || ("Тест #" + t.id))}</h4>
+              <div class="meta">ID: ${t.id} • Суроо: ${t.totalQuestions || 150} • PDF: ${t.pdfUrl ? "бар" : "жок"}</div>
+              <div class="meta">Балл: ${t.hasAllKeys ? "эсептелет ✅" : "убактылуу эсептелбейт (ачкыч жок) ⏳"}</div>
+            </div>
+            <div>
+              <button class="btn" data-id="${t.id}">Баштоо</button>
+            </div>
+          `;
+          testsList.appendChild(el);
+        });
+
+        testsList.querySelectorAll("button[data-id]").forEach(btn => {
+          btn.addEventListener("click", () => openTest(btn.dataset.id));
+        });
+      } catch (e) {
+        hint.textContent = "Сервер өчүк окшойт. Backend иштеп жатканына ишен.";
+      }
+    }
+
+    async function loadHomePage() {
+      homeCircles.innerHTML = "";
+      homeHint.textContent = "Жүктөлүп жатат...";
+      try {
+        const data = await fetchTests();
+        if (data.length === 0) {
+          homeHint.textContent = "Азырынча тест жок. Админ тест жүктөгөндө кружочоктор пайда болот.";
+          homeStat.textContent = "Прогресс: 0%";
+          return;
+        }
+        const progress = getProgress();
+        homeStat.textContent = `Прогресс: ${computeProgressPercent(data, progress)}%`;
+        homeHint.textContent = "";
+
+        const show = data.slice(0, 15);
+
+        // clear any previous "more" text
+        const parent = homeCircles.parentElement;
+        parent.querySelectorAll("[data-home-more]").forEach(x => x.remove());
+
+        show.forEach((t, idx) => {
+          const st = progress[String(t.id)] || {};
+          const done = !!st.done;
+
+          // locked logic for MVP: first circle open, next opens if previous done
+          const locked = idx !== 0 && !((progress[String(show[idx-1].id)] || {}).done);
+
+          const badgeClass = done ? "ok" : (locked ? "lock" : "warn");
+          const badgeText  = done ? "Өттү" : (locked ? "Жабык" : "Ачык");
+
+          const btn = document.createElement("button");
+          btn.className = "circleBtn";
+          btn.innerHTML = `
+            <span class="badge ${badgeClass}">${badgeText}</span>
+            <div class="circleTitle">${escapeHtml(t.name || ("Тест #" + t.id))}</div>
+            <div class="circleSub">${t.pdfUrl ? "PDF бар" : "PDF жок"}</div>
+          `;
+          btn.disabled = locked;
+          btn.style.opacity = locked ? ".55" : "1";
+          btn.addEventListener("click", () => openTest(t.id));
+          homeCircles.appendChild(btn);
+        });
+
+        if (data.length > show.length) {
+          const more = document.createElement("div");
+          more.className = "muted";
+          more.style.marginTop = "10px";
+          more.setAttribute("data-home-more","1");
+          more.textContent = `Дагы ${data.length - show.length} тест бар — “Тесттер” бөлүмүнөн көрөсүң.`;
+          homeCircles.parentElement.appendChild(more);
+        }
+      } catch (e) {
+        homeHint.textContent = "Backend иштебей жатат окшойт (API жеткиликтүү эмес).";
+        homeStat.textContent = "Прогресс: 0%";
+      }
+    }
+
+    document.getElementById("reloadBtn").addEventListener("click", loadTestsPage);
+    document.getElementById("homeReloadBtn").addEventListener("click", loadHomePage);
+
+    // ===== history (backend: /users/:id/history) =====
+    const historyList = document.getElementById("historyList");
+    const historyHint = document.getElementById("historyHint");
+
+    function renderHistory(items) {
+      historyList.innerHTML = "";
+      if (!Array.isArray(items) || items.length === 0) {
+        historyHint.textContent = "Азырынча тест тарыхы жок. (Тест тапшыргандан кийин чыгат.)";
+        return;
+      }
+      historyHint.textContent = "";
+
+      items.slice(0, 30).forEach(r => {
+        const el = document.createElement("div");
+        el.className = "item";
+
+        const when = r.createdAt ? new Date(r.createdAt).toLocaleString() : "";
+        const score = (r.totalCorrect == null)
+          ? "⏳ (ачкыч жок / толук эмес)"
+          : `${r.totalCorrect}/${r.totalQuestions || 150}`;
+
+        el.innerHTML = `
+          <div>
+            <h4>Тест #${escapeHtml(r.testId)}</h4>
+            <div class="meta">Балл: ${score}</div>
+            <div class="meta">${escapeHtml(when)}</div>
+          </div>
+          <div class="row">
+            <button class="btn" data-open="${escapeHtml(r.testId)}">Кайра ачуу</button>
+          </div>
+        `;
+        historyList.appendChild(el);
+      });
+
+      historyList.querySelectorAll("button[data-open]").forEach(b => {
+        b.addEventListener("click", () => openTest(b.dataset.open));
+      });
+    }
+
+    async function loadHistoryPage() {
+      historyList.innerHTML = "";
+      historyHint.textContent = "Жүктөлүп жатат...";
+      try {
+        const res = await fetch(`${API}/users/${user.id}/history`, {
+          headers: { "Authorization": `Bearer ${token}` } // ✅ JWT
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          // token invalid -> force login
+          if (res.status === 401) {
+            localStorage.removeItem("user");
+            localStorage.removeItem("token");
+            window.location.href = "login.html";
+            return;
+          }
+          throw new Error(data.message || "Ката");
+        }
+        renderHistory(data);
+      } catch (e) {
+        historyHint.textContent = "Тарыхты жүктөй албай жатам. Backend иштеп жатканына ишен.";
+      }
+    }
+
+    document.getElementById("historyReloadBtn").addEventListener("click", loadHistoryPage);
+
+    // ===== rating =====
+    const ratingWrap = document.getElementById("ratingWrap");
+    const ratingHint = document.getElementById("ratingHint");
+
+    function renderLeaderboard(rows) {
+      ratingWrap.innerHTML = "";
+      if (!Array.isArray(rows) || rows.length === 0) {
+        ratingHint.textContent = "Рейтинг азырынча бош.";
+        return;
+      }
+      ratingHint.textContent = "";
+
+      const table = document.createElement("table");
+      table.innerHTML = `
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Аты-жөнү</th>
+            <th>Облус</th>
+            <th>Балл</th>
+            <th>Тест</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      `;
+      const tb = table.querySelector("tbody");
+
+      rows.slice(0, 50).forEach((r, i) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="rankNum">${i+1}</td>
+          <td>${escapeHtml(r.name || "")}</td>
+          <td>${escapeHtml(r.region || "")}</td>
+          <td><b>${escapeHtml(String(r.score ?? ""))}</b> / ${escapeHtml(String(r.total ?? ""))}</td>
+          <td>${escapeHtml(String(r.testId ?? ""))}</td>
+        `;
+        tb.appendChild(tr);
+      });
+
+      ratingWrap.appendChild(table);
+    }
+
+    async function loadRatingPage() {
+      ratingWrap.innerHTML = "";
+      ratingHint.textContent = "Жүктөлүп жатат...";
+      try {
+        const res = await fetch(`${API}/leaderboard`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || "Ката");
+        renderLeaderboard(data);
+      } catch (e) {
+        ratingHint.textContent = "Рейтинг жүктөлбөдү. Backend’те /leaderboard бар экенин текшер.";
+      }
+    }
+
+    document.getElementById("ratingReloadBtn").addEventListener("click", loadRatingPage);
+
+    // ===== initial loads =====
+    loadHomePage();
+    loadTestsPage();
+    loadHistoryPage();
+    loadRatingPage();
+  </script>
+</body>
+</html>

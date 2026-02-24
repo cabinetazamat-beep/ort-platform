@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="ky">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ORT Platform — Тест</title>
+  <style>
+    body { margin:0; font-family: Arial, sans-serif; background:#f6f7fb; }
+    .topbar { display:flex; align-items:center; justify-content:space-between; padding:14px 18px; background:#1e272e; color:#fff; }
+    .topbar a { color:#fff; text-decoration:none; opacity:.9; }
+    .wrap { display:grid; grid-template-columns: 1.2fr .8fr; gap:14px; padding:14px; }
+    .card { background:#fff; border-radius:16px; box-shadow:0 6px 18px rgba(0,0,0,.06); overflow:hidden; }
+    .card h2 { margin:0; padding:14px 16px; border-bottom:1px solid #eee; font-size:18px; }
+    .card .body { padding:14px 16px; }
+    iframe { width:100%; height: calc(100vh - 110px); border:0; }
+    .pdf-placeholder { height: calc(100vh - 110px); display:flex; align-items:center; justify-content:center; color:#555; background:#fbfcff; border-top:1px solid #eee; padding:16px; text-align:center; }
+    .meta { display:flex; gap:10px; flex-wrap:wrap; color:#555; font-size:14px; }
+    .meta b { color:#111; }
+
+    .tabs { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+    .tab {
+      border:1px solid #dbe3f2; background:#fff; color:#1e272e;
+      padding:8px 10px; border-radius:999px; cursor:pointer;
+      font-weight:800; font-size:13px;
+      display:flex; align-items:center; gap:8px;
+    }
+    .tab.active { background:#00a8ff; border-color:#00a8ff; color:#fff; }
+    .tab[disabled] { opacity:.55; cursor:not-allowed; }
+    .chip {
+      font-size:11px; padding:3px 8px; border-radius:999px;
+      border:1px solid #dbe3f2; background:#fbfcff; color:#333; font-weight:900;
+    }
+    .tab.active .chip{ border-color: rgba(255,255,255,.35); background: rgba(255,255,255,.18); color:#fff; }
+
+    .timer { margin-top:10px; display:flex; align-items:center; justify-content:space-between; padding:10px 12px; border-radius:12px; border:1px solid #eef1f7; background:#fbfcff; font-weight:800; }
+    .timer small { font-weight:400; color:#666; }
+    .answers { max-height: calc(100vh - 380px); overflow:auto; padding-right:4px; margin-top:10px; }
+    .qrow { border:1px solid #eef1f7; border-radius:12px; padding:10px 10px; margin-bottom:10px; background:#fbfcff; }
+    .qtitle { font-weight:800; margin-bottom:8px; display:flex; justify-content:space-between; gap:8px; }
+    .qtitle span{ color:#666; font-weight:700; font-size:12px; }
+    .opts { display:flex; gap:12px; flex-wrap:wrap; }
+    label { display:flex; align-items:center; gap:8px; border:1px solid #dde6f6; padding:8px 10px; border-radius:999px; cursor:pointer; user-select:none; background:#fff; }
+    input[type="radio"] { transform: scale(1.1); }
+    .locked label{ opacity:.65; cursor:not-allowed; }
+    .locked input{ pointer-events:none; }
+
+    .actions { display:flex; gap:10px; margin-top:12px; flex-wrap:wrap; }
+    button { padding:10px 14px; border:none; border-radius:12px; cursor:pointer; background:#00a8ff; color:#fff; font-weight:900; }
+    button.secondary { background:#57606f; }
+    button.ghost { background: transparent; color:#1e272e; border:1px solid #dbe3f2; }
+    button[disabled]{ opacity:.6; cursor:not-allowed; }
+
+    .result { margin-top:12px; padding:12px; border-radius:12px; background:#f1fff5; border:1px solid #b7f0c4; color:#0a5b22; display:none; white-space:pre-wrap; }
+    .error { margin-top:12px; padding:12px; border-radius:12px; background:#fff1f1; border:1px solid #ffb9b9; color:#7a0b0b; display:none; white-space:pre-wrap; }
+
+    .note { margin-top:10px; color:#666; font-size:13px; background:#fff; border:1px dashed #dbe3f2; padding:10px; border-radius:12px; }
+    .videoBox{ margin-top:10px; display:none; }
+    .videoBox a{ display:inline-block; padding:10px 12px; border-radius:12px; background:#2ed573; color:#fff; text-decoration:none; font-weight:900; }
+
+    @media (max-width: 980px) { .wrap { grid-template-columns: 1fr; } iframe { height: 60vh; } .pdf-placeholder { height: 60vh; } .answers { max-height: none; } }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div>
+      <b id="testName">ОРТ тест</b>
+      <span style="opacity:.75;">• 5 бөлүк • экзамен режими</span>
+    </div>
+    <div style="display:flex; gap:14px; align-items:center;">
+      <a href="app.html">← Артка</a>
+      <a href="#" id="logoutLink">Чыгуу</a>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="card">
+      <h2>PDF тапшырмалар</h2>
+      <iframe id="pdfFrame" src="" style="display:none;"></iframe>
+      <div class="pdf-placeholder" id="pdfPlaceholder">
+        <div>
+          <div style="font-size:18px; margin-bottom:8px;">📄 PDF азырынча жүктөлө элек</div>
+          <div>Оң жактан жоопторду белгилеп турсаң болот.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Жооптор</h2>
+      <div class="body">
+        <div class="meta" id="meta"></div>
+        <div class="tabs" id="tabs"></div>
+
+        <div class="timer">
+          <div id="timerTitle">⏱ Убакыт</div>
+          <div><span id="timeLeft">--:--</span> <small id="timeHint"></small></div>
+        </div>
+
+        <div class="note" id="modeNote">
+          Экзамен режими: бөлүктөр кезеги менен ачылат. Убакыт бүткөн бөлүк жабылат.
+        </div>
+
+        <div class="answers" id="answersBox"></div>
+
+        <div class="actions">
+          <button id="saveBtn">Сактоо</button>
+          <button class="secondary" id="submitBtn">Тапшыруу</button>
+          <button class="ghost" id="resetBtn">Тазалоо</button>
+        </div>
+
+        <div class="videoBox" id="videoBox">
+          <a href="#" target="_blank" id="videoLink">▶ Видеоразбор</a>
+        </div>
+
+        <div class="result" id="resultBox"></div>
+        <div class="error" id="errorBox"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API = "http://localhost:4000";
+
+    const userRaw = localStorage.getItem("user");
+    if (!userRaw) window.location.href = "login.html";
+    const user = JSON.parse(userRaw);
+
+    document.getElementById("logoutLink").addEventListener("click", (e) => {
+      e.preventDefault();
+      localStorage.removeItem("user");
+      window.location.href = "login.html";
+    });
+
+    const params = new URLSearchParams(window.location.search);
+    const testId = params.get("testId") || "1";
+
+    const testNameEl = document.getElementById("testName");
+    const pdfFrame = document.getElementById("pdfFrame");
+    const pdfPlaceholder = document.getElementById("pdfPlaceholder");
+    const metaEl = document.getElementById("meta");
+    const tabsEl = document.getElementById("tabs");
+    const answersBox = document.getElementById("answersBox");
+    const resultBox = document.getElementById("resultBox");
+    const errorBox = document.getElementById("errorBox");
+
+    const timerTitle = document.getElementById("timerTitle");
+    const timeLeftEl = document.getElementById("timeLeft");
+    const timeHintEl = document.getElementById("timeHint");
+
+    const saveBtn = document.getElementById("saveBtn");
+    const submitBtn = document.getElementById("submitBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    const videoBox = document.getElementById("videoBox");
+    const videoLink = document.getElementById("videoLink");
+
+    let test = null;
+    let activeSectionKey = null;
+    let answersBySection = {};
+
+    let timerInterval = null;
+    let endTs = null;
+
+    // ===== экзамен прогресс =====
+    // status: "open" | "done" | "locked"
+    let examState = {
+      mode: "exam",
+      sectionStatus: {},   // { kolonka:"open", klassika:"locked", ... }
+      timers: {},          // { kolonka:endTsNumber, ... }
+      startedAt: null,
+      finishedAt: null
+    };
+
+    const draftKey = `draft_ort_test_${testId}_user_${user.id}`;
+
+    function escapeHtml(str){
+      return String(str).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;").replaceAll("'","&#039;");
+    }
+
+    function optionLabel(idx) {
+      const labels4 = ["А","Б","В","Г"];
+      const labels5 = ["А","Б","В","Г","Д"];
+      return idx < 4 ? labels4[idx] : labels5[idx];
+    }
+
+    function showError(msg){ errorBox.style.display="block"; errorBox.textContent=msg; }
+    function hideError(){ errorBox.style.display="none"; errorBox.textContent=""; }
+    function showResult(msg){ resultBox.style.display="block"; resultBox.textContent=msg; }
+    function hideResult(){ resultBox.style.display="none"; resultBox.textContent=""; }
+
+    function formatMMSS(ms){
+      const totalSec = Math.max(0, Math.floor(ms/1000));
+      const m = Math.floor(totalSec/60);
+      const s = totalSec%60;
+      return String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+    }
+
+    function loadDraft(){
+      const raw = localStorage.getItem(draftKey);
+      if(!raw) return null;
+      try { return JSON.parse(raw); } catch { return null; }
+    }
+    function saveDraft(extra = {}){
+      const prev = loadDraft() || {};
+      const draft = {
+        ...prev,
+        savedAt: new Date().toISOString(),
+        answersBySection,
+        examState,
+        ...extra
+      };
+      localStorage.setItem(draftKey, JSON.stringify(draft));
+    }
+
+    function initAnswers(){
+      answersBySection = {};
+      for(const sec of test.sections){
+        answersBySection[sec.key] = new Array(sec.numQuestions).fill(null);
+      }
+    }
+
+    function initExamState(){
+      examState.startedAt = examState.startedAt || new Date().toISOString();
+      examState.sectionStatus = {};
+      test.sections.forEach((s, idx) => {
+        examState.sectionStatus[s.key] = (idx === 0) ? "open" : "locked";
+      });
+      examState.timers = examState.timers || {};
+    }
+
+    function restoreDraftIfAny(){
+      const d = loadDraft();
+      if(!d) return false;
+
+      // answers
+      if(d.answersBySection){
+        for(const sec of test.sections){
+          const arr = d.answersBySection[sec.key];
+          if(!Array.isArray(arr) || arr.length !== sec.numQuestions) return false;
+        }
+        answersBySection = d.answersBySection;
+      }
+
+      // exam state
+      if(d.examState && d.examState.sectionStatus){
+        examState = d.examState;
+      } else {
+        initExamState();
+      }
+
+      return true;
+    }
+
+    function renderPDF(){
+      if(!test.pdfUrl){
+        pdfFrame.style.display="none";
+        pdfPlaceholder.style.display="flex";
+        return;
+      }
+      pdfPlaceholder.style.display="none";
+      pdfFrame.style.display="block";
+      pdfFrame.src = `${API}${test.pdfUrl}`;
+    }
+
+    function renderMeta(){
+      metaEl.innerHTML = `
+        <div><b>Окуучу:</b> ${escapeHtml(user.firstName||"")} ${escapeHtml(user.lastName||"")}</div>
+        <div><b>testId:</b> ${escapeHtml(testId)}</div>
+      `;
+    }
+
+    function sectionChip(sec){
+      const st = examState.sectionStatus[sec.key];
+      if(st === "done") return "✅";
+      if(st === "open") return "🟦";
+      return "🔒";
+    }
+
+    function canOpenSection(key){
+      return examState.sectionStatus[key] === "open" || examState.sectionStatus[key] === "done";
+    }
+
+    function isLockedSection(key){
+      return examState.sectionStatus[key] === "done" || examState.sectionStatus[key] === "locked";
+    }
+
+    function renderTabs(){
+      tabsEl.innerHTML="";
+      for(const sec of test.sections){
+        const btn = document.createElement("button");
+        btn.className="tab";
+        btn.dataset.key = sec.key;
+
+        const chip = document.createElement("span");
+        chip.className = "chip";
+        chip.textContent = sectionChip(sec);
+
+        const title = document.createElement("span");
+        title.textContent = sec.nameKy;
+
+        btn.appendChild(chip);
+        btn.appendChild(title);
+
+        const openable = canOpenSection(sec.key);
+        if(!openable) btn.setAttribute("disabled","disabled");
+
+        btn.addEventListener("click", ()=> {
+          if(!canOpenSection(sec.key)) return;
+          openSection(sec.key, false);
+        });
+
+        tabsEl.appendChild(btn);
+      }
+      updateActiveTab();
+    }
+
+    function updateActiveTab(){
+      tabsEl.querySelectorAll(".tab").forEach(t=>{
+        t.classList.toggle("active", t.dataset.key === activeSectionKey);
+      });
+    }
+
+    function renderAnswers(){
+      answersBox.innerHTML="";
+      const sec = test.sections.find(s=>s.key===activeSectionKey);
+      if(!sec) return;
+
+      const arr = answersBySection[sec.key];
+      const locked = isLockedSection(sec.key);
+
+      for(let i=0;i<sec.numQuestions;i++){
+        const qNum = i+1;
+        const row = document.createElement("div");
+        row.className = "qrow" + (locked ? " locked" : "");
+        row.innerHTML = `<div class="qtitle">Суроо ${qNum} <span>${locked ? "жабык" : "ачык"}</span></div>`;
+        const opts = document.createElement("div");
+        opts.className="opts";
+
+        for(let o=0;o<sec.optionsCount;o++){
+          const label = document.createElement("label");
+          const input = document.createElement("input");
+          input.type="radio";
+          input.name=`q${sec.key}_${qNum}`;
+          input.disabled = locked;
+
+          if(arr[i]===o) input.checked=true;
+          input.addEventListener("change", ()=> { if(!locked) arr[i]=o; });
+
+          const span = document.createElement("span");
+          span.textContent = optionLabel(o);
+
+          label.appendChild(input);
+          label.appendChild(span);
+          opts.appendChild(label);
+        }
+
+        row.appendChild(opts);
+        answersBox.appendChild(row);
+      }
+
+      // reset button in exam mode: only allowed when first section is still open and others locked (no progress)
+      const firstKey = test.sections[0].key;
+      const canReset =
+        activeSectionKey === firstKey &&
+        examState.sectionStatus[firstKey] === "open" &&
+        test.sections.slice(1).every(s => examState.sectionStatus[s.key] === "locked");
+
+      resetBtn.disabled = !canReset;
+    }
+
+    function startTimer(minutes, sectionName){
+      // timer saved per section; if open section already has a timer, continue
+      const savedEnd = examState.timers?.[activeSectionKey];
+
+      if(savedEnd && typeof savedEnd === "number" && savedEnd > Date.now()){
+        endTs = savedEnd;
+      } else {
+        endTs = Date.now() + minutes*60*1000;
+        examState.timers[activeSectionKey] = endTs;
+        saveDraft();
+      }
+
+      timerTitle.textContent = "⏱ " + sectionName;
+      timeHintEl.textContent = `(${minutes} мүн)`;
+
+      if(timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(()=>{
+        const left = endTs - Date.now();
+        timeLeftEl.textContent = formatMMSS(left);
+
+        if(left <= 0){
+          clearInterval(timerInterval);
+          timeLeftEl.textContent = "00:00";
+
+          // close current section
+          finishSectionAndGoNext(true);
+        }
+      }, 500);
+    }
+
+    function finishSectionAndGoNext(fromTimer){
+      const idx = test.sections.findIndex(s => s.key === activeSectionKey);
+      const cur = test.sections[idx];
+      const next = test.sections[idx + 1];
+
+      // mark done
+      examState.sectionStatus[cur.key] = "done";
+
+      if(next){
+        // unlock next only if it was locked
+        if(examState.sectionStatus[next.key] === "locked") {
+          examState.sectionStatus[next.key] = "open";
+        }
+
+        saveDraft();
+
+        showResult(fromTimer
+          ? `⏰ Убакыт бүттү: ${cur.nameKy}\n➡️ Кийинки бөлүк ачылды: ${next.nameKy}`
+          : `✅ Бөлүк жыйынтыкталды: ${cur.nameKy}\n➡️ Кийинки бөлүк ачылды: ${next.nameKy}`
+        );
+
+        renderTabs();
+        openSection(next.key, true);
+      } else {
+        examState.finishedAt = examState.finishedAt || new Date().toISOString();
+        saveDraft();
+        renderTabs();
+        showResult("⏰ Бардык бөлүктөр бүттү.\nЭми 'Тапшыруу' басып жыйынтык алсаң болот.");
+      }
+    }
+
+    function openSection(key, fromAuto){
+      activeSectionKey = key;
+      updateActiveTab();
+      hideError();
+      if(!fromAuto) hideResult();
+
+      const sec = test.sections.find(s=>s.key===key);
+      if(!sec) return;
+
+      startTimer(sec.timeMinutes, sec.nameKy);
+      renderAnswers();
+    }
+
+    function validateAllSectionsFilled(){
+      const missing = [];
+      for(const sec of test.sections){
+        const arr = answersBySection[sec.key];
+        for(let i=0;i<arr.length;i++){
+          if(arr[i] === null) {
+            missing.push(`${sec.nameKy}: ${i+1}`);
+            if(missing.length >= 25) return missing; // limit
+          }
+        }
+      }
+      return missing;
+    }
+
+    async function loadTest(){
+      hideError(); hideResult();
+
+      const placeholder = {
+        id: Number(testId),
+        name: `ОРТ тест #${testId} (демо)`,
+        pdfUrl: null,
+        videoUrl: null,
+        sections: [
+          { key:"kolonka",  nameKy:"Математика (колонка)",     numQuestions:30, optionsCount:4, timeMinutes:30, canScore:false },
+          { key:"klassika", nameKy:"Математика (классика)",    numQuestions:30, optionsCount:5, timeMinutes:60, canScore:false },
+          { key:"analogia", nameKy:"Кыргыз тили (аналогия)",   numQuestions:30, optionsCount:4, timeMinutes:30, canScore:false },
+          { key:"okuu",     nameKy:"Окуу жана түшүнүү",        numQuestions:30, optionsCount:4, timeMinutes:60, canScore:false },
+          { key:"gramm",    nameKy:"Кыргыз тили (грамматика)", numQuestions:30, optionsCount:4, timeMinutes:35, canScore:false },
+        ]
+      };
+
+      try{
+        const res = await fetch(`${API}/tests/${testId}`);
+        const text = await res.text();
+        let data;
+        try{ data = JSON.parse(text); } catch { throw new Error("Сервер JSON эмес жооп берди:\n"+text); }
+
+        test = res.ok ? data : placeholder;
+
+      } catch(e){
+        test = placeholder;
+      }
+
+      testNameEl.textContent = test.name || `ОРТ тест #${testId}`;
+
+      renderPDF();
+      renderMeta();
+      initAnswers();
+      initExamState();
+
+      const restored = restoreDraftIfAny();
+      if(!restored){
+        saveDraft(); // initialize draft once
+        showResult("ℹ️ Экзамен режими башталды. Жооптор автоматтык сакталат.");
+      } else {
+        showResult("✅ Сакталган прогресс калыбына келди.");
+      }
+
+      renderTabs();
+
+      // open first available section (open)
+      const firstOpen = test.sections.find(s => examState.sectionStatus[s.key] === "open") || test.sections[0];
+      openSection(firstOpen.key, false);
+    }
+
+    // ===== actions =====
+    saveBtn.addEventListener("click", ()=>{
+      hideError();
+      saveDraft();
+      showResult("✅ Сакталды (браузерде).");
+    });
+
+    resetBtn.addEventListener("click", ()=>{
+      hideError();
+      if(!test) return;
+      if(resetBtn.disabled){
+        showError("Экзамен режимде тазалоо тек биринчи бөлүк башталганда гана мүмкүн.");
+        return;
+      }
+      initAnswers();
+      initExamState();
+      saveDraft({ timers: {} });
+      showResult("✅ Баары тазаланды. Экзамен кайра башталды.");
+      renderTabs();
+      openSection(test.sections[0].key, false);
+    });
+
+    submitBtn.addEventListener("click", async ()=>{
+      hideError(); hideResult();
+      if(!test) return;
+
+      // экзамен режим: allow submit when all sections done OR user wants early submit
+      // BUT require answers filled to be fair:
+      const missing = validateAllSectionsFilled();
+      if(missing.length){
+        showError("Белгиленбеген жооптор бар (алгач толтур):\n" + missing.join("\n") + (missing.length>=25 ? "\n..." : ""));
+        return;
+      }
+
+      saveDraft();
+
+      try{
+        const res = await fetch(`${API}/tests/${testId}/submit`, {
+          method:"POST",
+          headers:{ "Content-Type":"application/json" },
+          body: JSON.stringify({ userId: user.id, answersBySection })
+        });
+
+        const text = await res.text();
+        let data;
+        try{ data = JSON.parse(text); } catch { throw new Error("Сервер JSON эмес жооп берди:\n"+text); }
+        if(!res.ok) throw new Error(data.message || "Ката");
+
+        let msg = `${data.message}\n\n`;
+        for(const r of data.sectionResults){
+          msg += r.scored ? `• ${r.nameKy}: ${r.correct}/${r.total}\n` : `• ${r.nameKy}: ачкыч жок (балл жок)\n`;
+        }
+
+        if(data.totalCorrect !== null){
+          msg += `\nЖАЛПЫ: ${data.totalCorrect}/${data.totalQuestions}\n`;
+        } else {
+          msg += `\nЖалпы балл чыгышы үчүн автор бардык ачкычтарды жүктөшү керек.\n`;
+        }
+
+        showResult(msg);
+
+        // show video button if exists
+        if(data.videoUrl){
+          videoBox.style.display = "block";
+          videoLink.href = data.videoUrl;
+        } else {
+          videoBox.style.display = "none";
+        }
+
+        // mark progress on home (Duolingo circles)
+        try{
+          const p = JSON.parse(localStorage.getItem("progress") || "{}");
+          p[String(testId)] = { done: true, doneAt: new Date().toISOString() };
+          localStorage.setItem("progress", JSON.stringify(p));
+        } catch {}
+
+        // store local history (MVP)
+        try{
+          const h = JSON.parse(localStorage.getItem("history") || "[]");
+          h.push({
+            userId: user.id,
+            testId: Number(testId),
+            totalCorrect: data.totalCorrect,
+            totalQuestions: data.totalQuestions,
+            createdAt: new Date().toISOString()
+          });
+          localStorage.setItem("history", JSON.stringify(h));
+        } catch {}
+
+      } catch(e){
+        showError(e.message);
+      }
+    });
+
+    loadTest();
+  </script>
+</body>
+</html>
